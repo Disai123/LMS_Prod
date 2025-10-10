@@ -1,5 +1,7 @@
 const express = require('express');
 const { authenticate, requireAdmin } = require('../middleware/auth');
+const { validate } = require('../utils/validation');
+const { testSchemas } = require('../utils/validation');
 const testController = require('../controllers/testController');
 
 const router = express.Router();
@@ -47,6 +49,7 @@ router.get('/:testId/questions',
 router.post('/questions', 
   authenticate,
   requireAdmin,
+  validate(testSchemas.createQuestion, 'body'),
   testController.createQuestion
 );
 

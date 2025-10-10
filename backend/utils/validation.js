@@ -131,7 +131,7 @@ const testSchemas = {
     explanation: Joi.string().max(1000).optional(),
     options: Joi.array().items(
       Joi.object({
-        text: Joi.string().min(1).max(1000).required(),
+        option_text: Joi.string().min(1).max(1000).required(),
         is_correct: Joi.boolean().default(false)
       })
     ).min(2).max(6).when('question_type', {
@@ -148,7 +148,7 @@ const testSchemas = {
     explanation: Joi.string().max(1000).optional(),
     options: Joi.array().items(
       Joi.object({
-        text: Joi.string().min(1).max(1000).required(),
+        option_text: Joi.string().min(1).max(1000).required(),
         is_correct: Joi.boolean().default(false)
       })
     ).min(2).max(6).optional()

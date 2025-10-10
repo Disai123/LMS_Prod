@@ -1,4 +1,4 @@
-const { Course, User, Enrollment, CourseChapter, CourseTest, ChapterProgress, ActivityLog, sequelize } = require('../models');
+const { Course, User, Enrollment, CourseChapter, CourseTest, ChapterProgress, ActivityLog, Certificate, Achievement, TestAttempt, TestAnswer, FileUpload, sequelize } = require('../models');
 const logger = require('../utils/logger');
 const { AppError } = require('../middleware/errorHandler');
 const { Op } = require('sequelize');
@@ -486,6 +486,38 @@ const deleteCourse = async (req, res, next) => {
       throw new AppError('Access denied. You can only delete your own courses.', 403);
     }
 
+    // Delete related records that have foreign key constraints
+    await Certificate.destroy({ where: { course_id: id } });
+    await ActivityLog.destroy({ where: { course_id: id } });
+    await Achievement.destroy({ where: { course_id: id } });
+    await FileUpload.destroy({ where: { course_id: id } });
+    
+    // Delete TestAnswer records for tests of this course
+    await TestAnswer.destroy({ 
+      where: { 
+        attempt_id: {
+          [Op.in]: sequelize.literal(`(SELECT ta.id FROM test_attempts ta JOIN course_tests ct ON ta.test_id = ct.id WHERE ct.course_id = ${id})`)
+        }
+      }
+    });
+    
+    // Delete TestAttempt records for tests of this course
+    await TestAttempt.destroy({ 
+      where: { 
+        test_id: {
+          [Op.in]: sequelize.literal(`(SELECT id FROM course_tests WHERE course_id = ${id})`)
+        }
+      }
+    });
+    
+    // Delete ChapterProgress records for enrollments of this course
+    await ChapterProgress.destroy({ 
+      where: { 
+        enrollment_id: {
+          [Op.in]: sequelize.literal(`(SELECT id FROM enrollments WHERE course_id = ${id})`)
+        }
+      }
+    });
 
     await course.destroy();
 
